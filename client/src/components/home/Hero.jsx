@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FiMapPin, FiCalendar, FiUsers, FiTruck, FiArrowRight, FiAlertCircle } from 'react-icons/fi';
 import { usePlacesAutocomplete } from '../../hooks/usePlacesAutocomplete';
 import { estimateFare } from '../../lib/api';
@@ -7,6 +7,31 @@ import Spinner from '../common/Spinner';
 import FareResults from './FareResults';
 
 const VEHICLES = ['Sedan (Dzire)', 'MUV (Ertiga)', 'SUV (Innova)', 'Innova Crysta', 'Fortuner', 'Tempo Traveller'];
+
+const SLIDES = [
+  {
+    src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80',
+    alt: 'Mountain road',
+    caption: 'Outstation Trips Across India',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1920&q=80',
+    alt: 'Taj Mahal, Agra',
+    caption: 'Delhi – Agra Same Day Tours',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1920&q=80',
+    alt: 'Airplane wing in the sky',
+    caption: 'On-Time Airport Transfers',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1920&q=80',
+    alt: 'Car on highway at dusk',
+    caption: 'Premium Fleet, Professional Drivers',
+  },
+];
+
+const SLIDE_INTERVAL_MS = 5000;
 
 export default function Hero() {
   const [tripType, setTripType] = useState('oneway');
@@ -16,6 +41,14 @@ export default function Hero() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [slide, setSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlide((s) => (s + 1) % SLIDES.length);
+    }, SLIDE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   const fromRef = useRef(null);
   const toRef = useRef(null);
@@ -46,13 +79,48 @@ export default function Hero() {
       className="relative flex min-h-[92vh] items-center overflow-hidden pt-24 pb-40 sm:pt-28 sm:pb-52"
     >
       <div className="absolute inset-0 -z-10">
-        <img
-          src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=80"
-          alt="Mountain road"
-          className="h-full w-full object-cover"
-        />
+        <AnimatePresence>
+          <motion.img
+            key={slide}
+            src={SLIDES[slide].src}
+            alt={SLIDES[slide].alt}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2, ease: 'easeInOut' }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-b from-brand-blue-950/85 via-brand-blue-950/70 to-brand-blue-950/95" />
         <div className="absolute inset-0 bg-gradient-to-r from-brand-blue-950/60 via-transparent to-brand-blue-950/60" />
+      </div>
+
+      <div className="absolute right-5 top-24 z-10 hidden flex-col items-end gap-3 sm:top-28 md:flex lg:right-10">
+        <AnimatePresence mode="wait">
+          <motion.span
+            key={slide}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.45 }}
+            className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-sm"
+          >
+            {SLIDES[slide].caption}
+          </motion.span>
+        </AnimatePresence>
+        <div className="flex gap-2">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.src}
+              type="button"
+              aria-label={`Go to slide ${i + 1}`}
+              onClick={() => setSlide(i)}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                i === slide ? 'w-6 bg-brand-yellow-400' : 'w-2 bg-white/40 hover:bg-white/70'
+              }`}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="container-app">
